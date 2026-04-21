@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ByteWarm — A Cozy Tech Blog</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #fdf6ee;
+      --bg2:      #f5ebe0;
+      --card:     #fffaf4;
+      --ink:      #2d2016;
+      --muted:    #7c6b57;
+      --accent:   #c0622f;
+      --accent2:  #e8a87c;
+      --tag-bg:   #f0dfd0;
+      --code-bg:  #2d2016;
+      --code-fg:  #f5ebe0;
+      --line:     #e8d8c8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 400;
+      line-height: 1.75;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-family: 'Lora', serif; font-size: 1.2rem; font-weight: 600;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { font-size: 0.9rem; color: var(--muted); transition: color 0.2s; }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-search {
+      background: var(--bg2); border: 1px solid var(--line);
+      border-radius: 999px; padding: 0.4rem 1rem;
+      font-family: 'Nunito', sans-serif; font-size: 0.85rem;
+      color: var(--muted); outline: none; transition: border-color 0.2s;
+    }
+    .nav-search:focus { border-color: var(--accent2); }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(160deg, #f5dfc8 0%, #fdf6ee 60%);
+      border-bottom: 1px solid var(--line);
+      padding: 5rem 2rem 4rem;
+      text-align: center;
+      position: relative; overflow: hidden;
+    }
+    .hero-deco {
+      position: absolute; font-size: 12rem; opacity: 0.05;
+      top: -2rem; right: 4rem; pointer-events: none; user-select: none;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: var(--tag-bg); color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem; padding: 0.3rem 0.9rem;
+      border-radius: 999px; margin-bottom: 1.2rem;
+      border: 1px solid var(--accent2);
+    }
+    .hero h1 {
+      font-family: 'Lora', serif; font-size: clamp(2.2rem, 5vw, 3.8rem);
+      line-height: 1.2; margin-bottom: 1rem;
+    }
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    .hero p { color: var(--muted); max-width: 520px; margin: 0 auto 2rem; font-size: 1.05rem; }
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: 0.7rem 1.8rem; border-radius: 999px;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(192,98,47,0.2); }
+    .btn-fill { background: var(--accent); color: #fff; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--line); color: var(--muted); }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+    /* ── SECTION HEADING ── */
+    .section-heading {
+      display: flex; align-items: center; gap: 0.8rem;
+      font-family: 'Lora', serif; font-size: 1.3rem; margin-bottom: 2rem;
+    }
+    .section-heading::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+    /* ── FEATURED ── */
+    .featured { padding: 4rem 0 2rem; }
+    .featured-card {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; overflow: hidden; transition: box-shadow 0.2s;
+    }
+    .featured-card:hover { box-shadow: 0 8px 32px rgba(192,98,47,0.1); }
+    .featured-img {
+      background: linear-gradient(135deg, #e8a87c 0%, #c0622f 100%);
+      min-height: 300px;
+      display: flex; align-items: center; justify-content: center; font-size: 6rem;
+    }
+    .featured-body { padding: 2.5rem; display: flex; flex-direction: column; justify-content: center; }
+    .post-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .tag {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem;
+      padding: 0.2rem 0.7rem; background: var(--tag-bg); color: var(--accent); border-radius: 999px;
+    }
+    .featured-body h2 { font-family: 'Lora', serif; font-size: 1.7rem; line-height: 1.3; margin-bottom: 0.8rem; }
+    .featured-body p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+    .post-meta { display: flex; align-items: center; gap: 1rem; font-size: 0.82rem; color: var(--muted); }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--accent2); display: flex; align-items: center;
+      justify-content: center; font-size: 0.85rem; font-weight: 600; color: white;
+    }
+    .read-more {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      color: var(--accent); font-weight: 600; font-size: 0.9rem;
+      margin-top: 1rem; transition: gap 0.2s;
+    }
+    .read-more:hover { gap: 0.7rem; }
+
+    /* ── POST GRID ── */
+    .posts { padding: 2rem 0 5rem; }
+    .posts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+    .post-card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 12px; overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s; cursor: pointer;
+    }
+    .post-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(192,98,47,0.1); }
+    .post-card-img { height: 160px; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; }
+    .post-card-img.c1 { background: linear-gradient(135deg, #f5dfc8, #e8a87c); }
+    .post-card-img.c2 { background: linear-gradient(135deg, #d4e8d0, #8cbf88); }
+    .post-card-img.c3 { background: linear-gradient(135deg, #d0dff5, #7a9fd4); }
+    .post-card-img.c4 { background: linear-gradient(135deg, #f5d0e0, #d47a9f); }
+    .post-card-img.c5 { background: linear-gradient(135deg, #f5f0c8, #c8b84a); }
+    .post-card-body { padding: 1.4rem; }
+    .post-card-body h3 { font-family: 'Lora', serif; font-size: 1.1rem; line-height: 1.4; margin: 0.6rem 0 0.5rem; }
+    .post-card-body p { font-size: 0.87rem; color: var(--muted); line-height: 1.6; }
+    .post-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; font-size: 0.8rem; color: var(--muted); }
+
+    /* ── CODE SNIPPET ── */
+    .snippet-section {
+      background: var(--bg2); border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line); padding: 4rem 0;
+    }
+    .snippet-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    .snippet-text h2 { font-family: 'Lora', serif; font-size: 1.8rem; margin-bottom: 1rem; }
+    .snippet-text p { color: var(--muted); margin-bottom: 1.5rem; }
+    .code-block {
+      background: var(--code-bg); color: var(--code-fg);
+      border-radius: 12px; padding: 1.5rem;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.82rem;
+      line-height: 1.8; overflow-x: auto;
+      border: 1px solid rgba(255,255,255,0.05); position: relative;
+    }
+    .code-dots { display: flex; gap: 6px; margin-bottom: 1rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r { background: #ff5f57; }
+    .dot.y { background: #ffbd2e; }
+    .dot.g { background: #28c840; }
+    .kw { color: #e8a87c; }
+    .fn { color: #88c8f8; }
+    .str { color: #a8d8a8; }
+    .cm { color: #6a6050; }
+
+    /* ── MAIN LAYOUT ── */
+    .main-layout {
+      display: grid; grid-template-columns: 1fr 280px; gap: 3rem; padding: 3rem 0;
+    }
+    .sidebar { display: flex; flex-direction: column; gap: 2rem; }
+    .sidebar-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; }
+    .sidebar-card h4 { font-family: 'Lora', serif; font-size: 1rem; margin-bottom: 1rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--line); }
+    .topic-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    .topic-list li { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; color: var(--muted); padding: 0.3rem 0; cursor: pointer; transition: color 0.2s; }
+    .topic-list li:hover { color: var(--accent); }
+    .topic-count { background: var(--tag-bg); color: var(--accent); font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 999px; font-family: 'JetBrains Mono', monospace; }
+    .recent-post { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.5rem 0; }
+    .recent-post + .recent-post { border-top: 1px solid var(--line); }
+    .recent-thumb { width: 44px; height: 44px; border-radius: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .recent-thumb.t1 { background: linear-gradient(135deg, #f5dfc8, #e8a87c); }
+    .recent-thumb.t2 { background: linear-gradient(135deg, #d4e8d0, #8cbf88); }
+    .recent-thumb.t3 { background: linear-gradient(135deg, #d0dff5, #7a9fd4); }
+    .recent-info h5 { font-size: 0.85rem; line-height: 1.4; }
+    .recent-info span { font-size: 0.75rem; color: var(--muted); }
+
+    /* ── NEWSLETTER ── */
+    .newsletter { padding: 5rem 0; text-align: center; }
+    .newsletter-box {
+      background: linear-gradient(135deg, #c0622f 0%, #e8a87c 100%);
+      border-radius: 20px; padding: 3.5rem 2rem; color: white; max-width: 600px; margin: 0 auto;
+    }
+    .newsletter-box h2 { font-family: 'Lora', serif; font-size: 1.8rem; margin-bottom: 0.7rem; }
+    .newsletter-box p { opacity: 0.85; margin-bottom: 2rem; }
+    .nl-form { display: flex; gap: 0.5rem; max-width: 420px; margin: 0 auto; }
+    .nl-input { flex: 1; padding: 0.75rem 1.2rem; border-radius: 999px; border: none; font-family: 'Nunito', sans-serif; font-size: 0.9rem; outline: none; }
+    .nl-btn { padding: 0.75rem 1.5rem; border-radius: 999px; border: none; background: var(--ink); color: white; font-family: 'Nunito', sans-serif; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: opacity 0.2s; }
+    .nl-btn:hover { opacity: 0.85; }
+
+    /* ── FOOTER ── */
+    footer { background: var(--ink); color: var(--bg2); padding: 3rem 2rem; text-align: center; }
+    .footer-brand { font-family: 'Lora', serif; font-size: 1.4rem; margin-bottom: 0.5rem; }
+    .footer-sub { font-size: 0.85rem; opacity: 0.5; margin-bottom: 1.5rem; }
+    .footer-links { display: flex; gap: 2rem; justify-content: center; margin-bottom: 2rem; }
+    .footer-links a { font-size: 0.85rem; opacity: 0.6; transition: opacity 0.2s; }
+    .footer-links a:hover { opacity: 1; }
+    .footer-copy { font-size: 0.78rem; opacity: 0.3; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero > * { animation: fadeUp 0.7s ease both; }
+    .hero .hero-tag  { animation-delay: 0.1s; }
+    .hero h1         { animation-delay: 0.25s; }
+    .hero p          { animation-delay: 0.4s; }
+    .hero-actions    { animation-delay: 0.55s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { flex-wrap: wrap; gap: 0.8rem; }
+      .nav-links { display: none; }
+      .featured-card { grid-template-columns: 1fr; }
+      .featured-img { min-height: 200px; }
+      .snippet-inner { grid-template-columns: 1fr; }
+      .main-layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .nl-form { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-brand">🔥 ByteWarm</div>
+    <ul class="nav-links">
+      <li><a href="#posts">Articles</a></li>
+      <li><a href="#topics">Topics</a></li>
+      <li><a href="#newsletter">Newsletter</a></li>
+      <li><a href="#">About</a></li>
+    </ul>
+    <input class="nav-search" type="text" placeholder="🔍  Search articles..." />
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-deco">☕</div>
+    <div class="hero-tag"># tech · coding · cozy reads</div>
+    <h1>Where code meets<br><em>comfort.</em></h1>
+    <p>Thoughtful articles on web development, tools, and the craft of writing software — best enjoyed with a warm drink.</p>
+    <div class="hero-actions">
+      <a href="#posts" class="btn btn-fill">Start Reading</a>
+      <a href="#newsletter" class="btn btn-outline">Get the Newsletter</a>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="container">
+
+    <!-- FEATURED -->
+    <div class="featured" id="posts">
+      <div class="section-heading">✨ Featured</div>
+      <a href="#" class="featured-card">
+        <div class="featured-img">🦀</div>
+        <div class="featured-body">
+          <div class="post-tags">
+            <span class="tag">rust</span>
+            <span class="tag">systems</span>
+            <span class="tag">beginner-friendly</span>
+          </div>
+          <h2>Why I Finally Learned Rust (And Why You Should Too)</h2>
+          <p>After years of writing JavaScript and Python, I decided to take the plunge into Rust. Here's what surprised me, what frustrated me, and why I'm never going back.</p>
+          <div class="post-meta">
+            <div class="avatar">A</div>
+            <span>Alex Kim</span>
+            <span>·</span>
+            <span>Jan 12, 2026</span>
+            <span>·</span>
+            <span>8 min read</span>
+          </div>
+          <span class="read-more">Read article →</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- POSTS + SIDEBAR -->
+    <div class="main-layout" id="topics">
+      <div>
+        <div class="section-heading">📚 Latest Posts</div>
+        <div class="posts-grid">
+          <a href="#" class="post-card">
+            <div class="post-card-img c1">🐍</div>
+            <div class="post-card-body">
+              <div class="post-tags"><span class="tag">python</span><span class="tag">tips</span></div>
+              <h3>10 Python Tricks That Changed How I Write Code</h3>
+              <p>Small patterns with outsized impact — from walrus operators to structural pattern matching.</p>
+              <div class="post-footer"><span>Sarah L. · 6 min</span><span>Jan 8</span></div>
+            </div>
+          </a>
+          <a href="#" class="post-card">
+            <div class="post-card-img c2">🌿</div>
+            <div class="post-card-body">
+              <div class="post-tags"><span class="tag">git</span><span class="tag">workflow</span></div>
+              <h3>A Calmer Git Workflow for Solo Developers</h3>
+              <p>Stop fighting your version control. A simple branching strategy that actually makes sense.</p>
+              <div class="post-footer"><span>Alex K. · 4 min</span><span>Jan 5</span></div>
+            </div>
+          </a>
+          <a href="#" class="post-card">
+            <div class="post-card-img c3">🌊</div>
+            <div class="post-card-body">
+              <div class="post-tags"><span class="tag">css</span><span class="tag">design</span></div>
+              <h3>CSS Container Queries Are a Game Changer</h3>
+              <p>Responsive design just got a whole lot more intuitive. Here's everything you need to know.</p>
+              <div class="post-footer"><span>Mia T. · 5 min</span><span>Dec 30</span></div>
+            </div>
+          </a>
+          <a href="#" class="post-card">
+            <div class="post-card-img c4">🔮</div>
+            <div class="post-card-body">
+              <div class="post-tags"><span class="tag">ai</span><span class="tag">tools</span></div>
+              <h3>Using AI as a Coding Partner Without Losing Your Skills</h3>
+              <p>How to leverage AI assistants effectively while keeping your problem-solving muscles sharp.</p>
+              <div class="post-footer"><span>Alex K. · 7 min</span><span>Dec 27</span></div>
+            </div>
+          </a>
+          <a href="#" class="post-card">
+            <div class="post-card-img c5">⚡</div>
+            <div class="post-card-body">
+              <div class="post-tags"><span class="tag">performance</span><span class="tag">web</span></div>
+              <h3>Making Your Website Feel Instant</h3>
+              <p>Core Web Vitals, lazy loading, and the subtle art of perceived performance.</p>
+              <div class="post-footer"><span>Sarah L. · 5 min</span><span>Dec 22</span></div>
+            </div>
+          </a>
+          <a href="#" class="post-card">
+            <div class="post-card-img c1">🧪</div>
+            <div class="post-card-body">
+              <div class="post-tags"><span class="tag">testing</span><span class="tag">dx</span></div>
+              <h3>Testing Doesn't Have to Be a Chore</h3>
+              <p>A practical guide to writing tests you'll actually want to maintain.</p>
+              <div class="post-footer"><span>Mia T. · 6 min</span><span>Dec 18</span></div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-card">
+          <h4>🗂 Topics</h4>
+          <ul class="topic-list">
+            <li>Python <span class="topic-count">12</span></li>
+            <li>JavaScript <span class="topic-count">18</span></li>
+            <li>Rust <span class="topic-count">5</span></li>
+            <li>CSS & Design <span class="topic-count">9</span></li>
+            <li>AI & Tools <span class="topic-count">7</span></li>
+            <li>Career & DX <span class="topic-count">6</span></li>
+            <li>Performance <span class="topic-count">8</span></li>
+          </ul>
+        </div>
+        <div class="sidebar-card">
+          <h4>🕰 Recently Popular</h4>
+          <div class="recent-post">
+            <div class="recent-thumb t1">🐍</div>
+            <div class="recent-info"><h5>10 Python Tricks That Changed How I Write Code</h5><span>6 min · 4.2k reads</span></div>
+          </div>
+          <div class="recent-post">
+            <div class="recent-thumb t2">🌿</div>
+            <div class="recent-info"><h5>A Calmer Git Workflow for Solo Devs</h5><span>4 min · 3.8k reads</span></div>
+          </div>
+          <div class="recent-post">
+            <div class="recent-thumb t3">🌊</div>
+            <div class="recent-info"><h5>CSS Container Queries Are a Game Changer</h5><span>5 min · 3.1k reads</span></div>
+          </div>
+        </div>
+        <div class="sidebar-card">
+          <h4>✍️ Authors</h4>
+          <div style="display:flex;flex-direction:column;gap:0.8rem;">
+            <div style="display:flex;align-items:center;gap:0.8rem;">
+              <div class="avatar" style="background:#c0622f;">A</div>
+              <div><div style="font-size:0.9rem;font-weight:600;">Alex Kim</div><div style="font-size:0.78rem;color:var(--muted);">Systems & Rust</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.8rem;">
+              <div class="avatar" style="background:#8cbf88;">S</div>
+              <div><div style="font-size:0.9rem;font-weight:600;">Sarah Liu</div><div style="font-size:0.78rem;color:var(--muted);">Python & ML</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.8rem;">
+              <div class="avatar" style="background:#7a9fd4;">M</div>
+              <div><div style="font-size:0.9rem;font-weight:600;">Mia Torres</div><div style="font-size:0.78rem;color:var(--muted);">CSS & Frontend</div></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- CODE SNIPPET SECTION -->
+  <div class="snippet-section">
+    <div class="container">
+      <div class="snippet-inner">
+        <div class="snippet-text">
+          <h2>Code that tells<br>a story.</h2>
+          <p>Every article on ByteWarm comes with real, runnable examples. We believe the best way to learn is to read code that's been written with care and clarity.</p>
+          <a href="#posts" class="btn btn-fill" style="display:inline-block;">Browse Articles →</a>
+        </div>
+        <div class="code-block">
+          <div class="code-dots">
+            <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+          </div>
+          <span class="cm"># A cozy little function ☕</span><br>
+          <span class="kw">def</span> <span class="fn">make_it_warm</span>(code: <span class="fn">str</span>) -> <span class="fn">str</span>:<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"""Transforms any code into cozy code."""</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;vibes = [<span class="str">"☕"</span>, <span class="str">"🔥"</span>, <span class="str">"🍂"</span>, <span class="str">"✨"</span>]<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> <span class="fn">f</span><span class="str">"{random.choice(vibes)} {code}"</span><br><br>
+          <span class="cm"># Output: ☕ print("hello world")</span><br>
+          <span class="fn">print</span>(make_it_warm(<span class="str">'print("hello")'</span>))
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEWSLETTER -->
+  <div class="newsletter" id="newsletter">
+    <div class="container">
+      <div class="newsletter-box">
+        <h2>☕ Join the Cozy List</h2>
+        <p>One email a week. Thoughtful articles, no noise. Unsubscribe any time.</p>
+        <div class="nl-form">
+          <input class="nl-input" type="email" placeholder="your@email.com" />
+          <button class="nl-btn">Subscribe</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">🔥 ByteWarm</div>
+    <div class="footer-sub">A cozy corner of the internet for developers.</div>
+    <div class="footer-links">
+      <a href="#">Articles</a>
+      <a href="#">Topics</a>
+      <a href="#">About</a>
+      <a href="#">RSS Feed</a>
+      <a href="#">Twitter</a>
+    </div>
+    <div class="footer-copy">© 2026 ByteWarm. Made with ☕ and curiosity.</div>
+  </footer>
+
+  <script>
+    // Scroll fade-in for cards
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => {
+            e.target.style.opacity = '1';
+            e.target.style.transform = 'translateY(0)';
+          }, i * 80);
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.post-card, .featured-card, .sidebar-card').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      observer.observe(el);
+    });
+
+    // Newsletter button
+    document.querySelector('.nl-btn').addEventListener('click', () => {
+      const input = document.querySelector('.nl-input');
+      if (input.value.includes('@')) {
+        input.value = '';
+        input.placeholder = '🎉 You\'re in! Check your inbox.';
+        input.style.color = '#c0622f';
+      }
+    });
+  </script>
+</body>
+</html>
